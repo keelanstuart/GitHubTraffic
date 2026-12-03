@@ -2,6 +2,8 @@
 
 A Windows .NET 8 WinForms desktop widget for monitoring GitHub repository traffic. Open GitHubTraffic.csproj in Visual Studio with the .NET desktop development workload, or run `dotnet run --project GitHubTraffic.csproj` on Windows with the .NET 8 SDK. NuGet restore is required for Windows DPAPI support.
 
+![Sample Screenshot](Screenie.png)
+
 ## Setup
 1. Visit https://github.com/settings/personal-access-tokens/new and create a fine-grained personal access token. Select your repositories and grant repository Administration: Read-only. You need write access to the repositories to see traffic. Organization approval may be necessary.
 2. Paste the token into Settings. It is encrypted using Windows DPAPI for your current Windows account. The program never asks for your GitHub password or browser cookies.
