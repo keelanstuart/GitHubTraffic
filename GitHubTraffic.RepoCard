@@ -1,0 +1,21 @@
+{
+  "name": "GitHubTraffic",
+  "tagline": "Your repositories. Your history. Your data.",
+  "glyph": "",
+  "glyphFontFamily": "Webdings",
+  "glyphFontSize": 65,
+  "glyphWeight": "400",
+  "glyphColor": "foreground",
+  "glyphAsPath": true,
+  "screenshots": ["screenie.png"],
+  "background": "#0D3217",
+  "foreground": "#E6EDF3",
+  "accent": "#80A080",
+  "accent2": "#082010",
+  "holdSeconds": 4,
+  "transitionSeconds": 0.8,
+  "fit": "contain",
+  "animation": "fade",
+  "borderWidth": 6,
+  "output": "GitHubTraffic.RepoCard.svg"
+}
