@@ -241,16 +241,20 @@ sealed class TrafficListView : ListView
 		}
 	}
 
-	protected override void SetBoundsCore(int x, int y, int width, int height,
-		BoundsSpecified specified)
+	protected override void SetBoundsCore(int x, int y, int width, int height, BoundsSpecified specified)
 	{
-		// Fit before shrinking either dimension; a smaller height can also
-		// require room for a vertical scrollbar.
+		bool resized = width != Width || height != Height;
+
 		if (IsHandleCreated && (width < Width || height < Height))
 			FitColumns(Math.Min(width, Width), Math.Min(height, Height));
 
 		base.SetBoundsCore(x, y, width, height, specified);
-		if (IsHandleCreated) FitColumns();
+
+		if (IsHandleCreated && resized)
+		{
+			FitColumns();
+			Invalidate(true);
+		}
 	}
 
 	public void FitColumns() => FitColumns(Width, Height);
@@ -302,14 +306,27 @@ sealed class TrafficListView : ListView
 
 	protected override void WndProc(ref Message m)
 	{
-		if (m.Msg == WM_HSCROLL) { m.Result = IntPtr.Zero; return; }
-		if (m.Msg == 0x0115) ResetRowTip(); // WM_VSCROLL
+		const int WM_SIZE = 0x0005;
+		const int WM_WINDOWPOSCHANGED = 0x0047;
+		const int WM_VSCROLL = 0x0115;
+
+		if (m.Msg == WM_HSCROLL)
+		{
+			m.Result = IntPtr.Zero;
+			return;
+		}
+
+		if (m.Msg == WM_VSCROLL)
+			ResetRowTip();
+
 		base.WndProc(ref m);
-		// The common control may recreate its horizontal bar during layout.
-		// Suppress it before painting the next frame; leave the vertical bar alone.
-		if (!fitting && !hiding && (m.Msg == 0x0005 || m.Msg == 0x0047 ||
-			m.Msg == 0x000F || m.Msg == 0x0085))
+
+		if (!fitting && !hiding &&
+			(m.Msg == WM_SIZE ||
+			 m.Msg == WM_WINDOWPOSCHANGED))
+		{
 			HideHorizontalBar();
+		}
 	}
 }
 
@@ -392,7 +409,6 @@ class MainForm : Form
 		tips.SetToolTip(addButton, "Add repository");
 		tips.SetToolTip(settingsButton, "Settings");
 		buttonArea.Resize += (_, _) => PositionButtons();
-		list.Resize += (_, _) => FitColumns();
 		list.HandleCreated += (_, _) => FitColumns();
 		PositionButtons();
 
